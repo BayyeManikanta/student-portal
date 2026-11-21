@@ -1,0 +1,967 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap");
+
+:root {
+    --ink: #17291f;
+    --green: #163828;
+    --cream: #f6f5ed;
+    --lime: #d5ee98;
+    --surface: #fffefa;
+    --muted: #536657;
+    --border: #dbe0d2;
+    --shadow: 0 8px 24px rgba(22, 56, 40, 0.08);
+    --green-mid: #376442;
+    --lime-deep: #abc65e;
+    --shadow-hover: 0 22px 44px -14px rgba(22, 56, 40, 0.3);
+    --ring: 0 0 0 0.25rem rgba(213, 238, 152, 0.7);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background:
+        radial-gradient(circle at 100% 0, rgba(213, 238, 152, 0.3), transparent 38%),
+        radial-gradient(circle at 0 100%, rgba(55, 100, 66, 0.1), transparent 42%),
+        var(--cream);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: "DM Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+    font-family: "Playfair Display", Georgia, serif;
+    letter-spacing: -0.015em;
+}
+
+::selection {
+    background: var(--lime);
+    color: var(--ink);
+}
+
+/* Navbar */
+.portal-header {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    background: rgba(255, 254, 250, 0.85);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 0 rgba(22, 56, 40, 0.03), 0 8px 20px -14px rgba(22, 56, 40, 0.2);
+}
+
+.portal-header .navbar {
+    min-height: 72px;
+}
+
+.portal-header .navbar-brand {
+    color: var(--ink);
+    font-weight: 700;
+    transition: transform 0.3s var(--ease);
+}
+
+.portal-header .navbar-brand:hover {
+    transform: translateX(3px);
+}
+
+.portal-header .navbar-brand span,
+.muted {
+    color: var(--muted);
+}
+
+.portal-header .nav-link {
+    position: relative;
+    color: var(--green);
+    border-radius: 0.5rem;
+    font-weight: 600;
+    transition: background 0.25s ease, color 0.25s ease, transform 0.3s var(--ease);
+}
+
+.portal-header .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.3rem;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--green-mid), var(--lime-deep));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--ease);
+}
+
+.portal-header .nav-link:hover,
+.portal-header .nav-link.active {
+    background: #e8efd9;
+    color: var(--green);
+}
+
+.portal-header .nav-link:hover {
+    transform: translateY(-1px);
+}
+
+.portal-header .nav-link:hover::after {
+    transform: scaleX(1);
+}
+
+.portal-header .nav-link.active {
+    text-decoration: underline;
+    text-decoration-color: var(--lime-deep);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+}
+
+.portal-header .nav-link.active::after {
+    display: none;
+}
+
+.portal-header .nav-link:focus-visible {
+    outline: 2px solid var(--green-mid);
+    outline-offset: 2px;
+}
+
+/* Homepage hero */
+.hero {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: clamp(4rem, 10vw, 8rem) 0;
+    background:
+        radial-gradient(ellipse at 95% 10%, #376442, transparent 58%),
+        radial-gradient(ellipse at 5% 100%, rgba(213, 238, 152, 0.16), transparent 50%),
+        var(--green);
+    color: var(--surface);
+}
+
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(ellipse at 70% 30%, #000, transparent 72%);
+    mask-image: radial-gradient(ellipse at 70% 30%, #000, transparent 72%);
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    width: 28rem;
+    height: 28rem;
+    right: -8rem;
+    top: -8rem;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(213, 238, 152, 0.35), transparent 65%);
+    filter: blur(20px);
+    animation: float 9s ease-in-out infinite;
+}
+
+.hero h1 {
+    max-width: 16ch;
+    font-size: clamp(2.5rem, 7vw, 6rem);
+    line-height: 1.08;
+    animation: rise 0.9s var(--ease) both;
+}
+
+.hero-copy {
+    max-width: 48ch;
+    margin: 1.25rem 0 1.75rem;
+    color: rgba(255, 254, 250, 0.88);
+    font-size: 1.08rem;
+    line-height: 1.65;
+    animation: rise 1.1s var(--ease) both;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--lime);
+    font-weight: 700;
+    font-size: 0.82rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    animation: rise 0.7s var(--ease) both;
+}
+
+.eyebrow::before {
+    content: "";
+    width: 2rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--lime);
+}
+
+#home.hero {
+    min-height: clamp(26rem, 44vw, 38rem);
+    display: grid;
+    align-items: center;
+    background:
+        linear-gradient(
+            90deg,
+            rgba(8, 20, 17, 0.94) 0%,
+            rgba(8, 20, 17, 0.72) 48%,
+            rgba(8, 20, 17, 0.18) 100%
+        ),
+        url("./college-campus.jpg") center 48% / cover no-repeat,
+        #102c23;
+    color: #fff;
+}
+
+#home.hero::before,
+#home.hero::after {
+    content: none;
+}
+
+#home.hero h1,
+#home.hero h1 span,
+#home.hero .hero-copy {
+    color: #fff;
+}
+
+/* Shared buttons */
+.btn-accent {
+    --bs-btn-color: var(--ink);
+    --bs-btn-bg: var(--lime);
+    --bs-btn-border-color: #abc65e;
+    --bs-btn-hover-color: var(--ink);
+    --bs-btn-hover-bg: #bbd97b;
+    --bs-btn-hover-border-color: #678837;
+    --bs-btn-active-color: var(--ink);
+    --bs-btn-active-bg: #bbd97b;
+    --bs-btn-active-border-color: #678837;
+    --bs-btn-disabled-color: var(--ink);
+    --bs-btn-disabled-bg: var(--lime);
+    --bs-btn-disabled-border-color: #abc65e;
+
+    position: relative;
+    overflow: hidden;
+    min-height: 44px;
+    padding: 0.65rem 1.25rem;
+    font-weight: 700;
+    border-radius: 999px;
+    box-shadow: 0 6px 18px -8px rgba(171, 198, 94, 0.95);
+    transition:
+        transform 0.3s var(--ease),
+        box-shadow 0.3s var(--ease),
+        background-color 0.25s ease,
+        border-color 0.25s ease;
+}
+
+.btn-accent::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -80%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.7s var(--ease);
+    pointer-events: none;
+}
+
+.btn-accent:hover,
+.btn-accent:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -10px rgba(103, 136, 55, 0.85);
+}
+
+.btn-accent:hover::after,
+.btn-accent:focus-visible::after {
+    left: 130%;
+}
+
+.btn-accent:active {
+    transform: translateY(0) scale(0.98);
+}
+
+.btn-accent:disabled,
+.btn-accent.disabled {
+    transform: none;
+    box-shadow: none;
+}
+
+.btn-accent:focus-visible {
+    outline: 2px solid #376442;
+    outline-offset: 3px;
+}
+
+/* Page spacing and cards */
+.section-space,
+.departments-page,
+.staff-page,
+.admission-page {
+    padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+.departments-page,
+.staff-page,
+.admission-page {
+    width: min(100%, 72rem);
+    margin-inline: auto;
+    padding-inline: 1rem;
+}
+
+.departments-page > h1,
+.staff-page > h1,
+.admission-page > h1 {
+    margin-bottom: 1.5rem;
+    animation: rise 0.7s var(--ease) both;
+}
+
+.portal-card,
+.department-card,
+.staff-card,
+.admission-card {
+    position: relative;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    box-shadow: var(--shadow);
+    transition:
+        transform 0.4s var(--ease),
+        box-shadow 0.4s var(--ease),
+        border-color 0.3s ease;
+}
+
+.portal-card,
+.department-card,
+.staff-card {
+    overflow: hidden;
+}
+
+.portal-card::before,
+.staff-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--green-mid), var(--lime-deep));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.5s var(--ease);
+}
+
+.portal-card:hover,
+.department-card:hover,
+.staff-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-hover);
+}
+
+.portal-card:hover::before,
+.staff-card:hover::before {
+    transform: scaleX(1);
+}
+
+a.portal-card {
+    display: block;
+    text-decoration: none;
+}
+
+a.portal-card:hover {
+    border-color: #527d5b;
+}
+
+a.portal-card:focus-visible {
+    outline: 3px solid rgba(55, 100, 66, 0.45);
+    outline-offset: 3px;
+}
+
+.portal-card h2,
+.portal-card h3 {
+    font-size: 1.35rem;
+    transition: color 0.25s ease;
+}
+
+a.portal-card:hover h2,
+a.portal-card:hover h3 {
+    color: var(--green-mid);
+}
+
+/* Departments and staff */
+.department-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.department-card {
+    padding: 1.25rem;
+    border-top: 4px solid var(--green);
+    animation: rise 0.7s var(--ease) both;
+}
+
+.department-card:hover {
+    border-top-color: var(--lime-deep);
+}
+
+.department-card h2 {
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+    transition: color 0.25s ease;
+}
+
+.department-card:hover h2,
+.staff-card:hover strong {
+    color: var(--green-mid);
+}
+
+.department-card p,
+.staff-card p {
+    margin-bottom: 0;
+    color: var(--muted);
+}
+
+.program-code {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    padding: 0.2rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(213, 238, 152, 0.45);
+    color: var(--green);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    transition: background 0.3s ease, transform 0.3s var(--ease);
+}
+
+.department-card:hover .program-code,
+.portal-card:hover .program-code {
+    background: var(--lime);
+    transform: translateX(3px);
+}
+
+.filter {
+    max-width: 30rem;
+}
+
+.staff-filter {
+    width: 100%;
+    max-width: 22rem;
+    margin-bottom: 1.25rem;
+}
+
+.staff-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.staff-page .staff-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.staff-card {
+    padding: 1.25rem;
+    animation: rise 0.7s var(--ease) both;
+}
+
+.staff-card strong {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 1.1rem;
+    transition: color 0.25s ease;
+}
+
+/* Admission and registration */
+.admission-page {
+    max-width: 54rem;
+}
+
+.admission-card {
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    box-shadow: var(--shadow), 0 30px 60px -30px rgba(22, 56, 40, 0.25);
+    animation: rise 0.8s var(--ease) both;
+}
+
+.admission-card > p {
+    margin-bottom: 1rem;
+}
+
+.form-panel {
+    max-width: 42rem;
+    margin-inline: auto;
+}
+
+.register-page .form-panel {
+    max-width: 32rem;
+    border-top: 4px solid var(--green);
+}
+
+.register-page h1 {
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+}
+
+.admission-card label,
+.register-page .form-label {
+    display: block;
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+    transition: color 0.25s ease;
+}
+
+.admission-card .form-control,
+.admission-card .form-select,
+.register-page .form-control,
+.staff-filter {
+    min-height: 44px;
+    border-color: #a5b5a5;
+    border-radius: 0.75rem;
+    background-color: #fff;
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.3s var(--ease),
+        transform 0.3s var(--ease);
+}
+
+.admission-card .form-control:hover,
+.admission-card .form-select:hover,
+.register-page .form-control:hover,
+.staff-filter:hover {
+    border-color: var(--green-mid);
+}
+
+.admission-card .form-control:focus,
+.admission-card .form-select:focus,
+.register-page .form-control:focus,
+.staff-filter:focus {
+    border-color: #376442;
+    box-shadow: 0 0 0 0.2rem rgba(55, 100, 66, 0.2), var(--ring);
+    transform: translateY(-1px);
+}
+
+.admission-card .form-control:valid:not(:placeholder-shown):not(:focus),
+.register-page .form-control:valid:not(:placeholder-shown):not(:focus) {
+    border-color: #4f8a5b;
+}
+
+.admission-card .form-control:invalid:not(:placeholder-shown):not(:focus),
+.register-page .form-control:invalid:not(:placeholder-shown):not(:focus) {
+    border-color: #c0584a;
+}
+
+.admission-card:focus-within label,
+.register-page .form-panel:focus-within .form-label {
+    color: var(--green);
+}
+
+.admission-result {
+    padding: 1.25rem;
+    border-radius: 1rem;
+    animation: pop 0.5s var(--ease) both;
+}
+
+.count {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: linear-gradient(120deg, var(--green), var(--green-mid) 60%, var(--lime-deep));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--green);
+    transition: transform 0.3s var(--ease);
+}
+
+.portal-card:hover .count {
+    transform: scale(1.06);
+    transform-origin: left center;
+}
+
+/* Account buttons */
+.portal-account .account-actions {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.account-actions .account-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid #376442;
+    border-radius: 4px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.account-actions .account-register {
+    background: #e8efd9;
+    color: #163828;
+}
+
+.account-actions .account-register:hover {
+    background: #d5ee98;
+    color: #163828;
+}
+
+.account-actions .account-login {
+    background: #163828;
+    color: #fff;
+}
+
+.account-actions .account-login:hover {
+    background: #376442;
+    color: #fff;
+}
+
+.account-actions .account-button:focus-visible {
+    outline: 2px solid #376442;
+    outline-offset: 3px;
+}
+
+/* Profile avatar and dropdown */
+.profile-account-row {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    max-width: 100%;
+}
+
+.profile-menu > .profile-trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    list-style: none;
+    cursor: pointer;
+}
+
+.profile-trigger::marker {
+    content: "";
+}
+
+.profile-trigger::-webkit-details-marker {
+    display: none;
+}
+
+.profile-trigger .profile-avatar {
+    display: grid;
+    flex: 0 0 2.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border-radius: 50%;
+    background: #163828;
+    color: #fff;
+    font-weight: 700;
+}
+
+.profile-name {
+    max-width: clamp(7rem, 22vw, 12rem);
+    overflow: hidden;
+    color: #163828;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.profile-account-row .profile-name {
+    text-decoration: none;
+}
+
+.profile-account-row .profile-name:hover {
+    text-decoration: underline;
+}
+
+.profile-trigger:focus-visible {
+    outline: 2px solid #376442;
+    outline-offset: 4px;
+    border-radius: 0.5rem;
+}
+
+.profile-menu > .profile-dropdown {
+    display: none;
+}
+
+.profile-menu[open] > .profile-dropdown {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    inset-inline-end: 0;
+    z-index: 1050;
+    display: grid;
+    width: min(15rem, calc(100vw - 2rem));
+    border-top: 3px solid #25813d;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+}
+
+.profile-dropdown > a,
+.profile-dropdown > button {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.65rem 1.25rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #444;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.profile-dropdown > a:hover,
+.profile-dropdown > button:hover {
+    background: #ededed;
+    color: #263238;
+}
+
+.profile-dropdown > a:focus-visible,
+.profile-dropdown > button:focus-visible {
+    background: #ededed;
+    outline: 2px solid #25813d;
+    outline-offset: -2px;
+}
+
+.profile-dropdown svg {
+    flex: 0 0 1.25rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: #263238;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.profile-dropdown > button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.profile-dropdown > [role="alert"] {
+    margin: 0;
+    padding: 0.65rem 1.25rem;
+    color: #9c2929;
+}
+
+.profile-applications {
+    max-width: 42rem;
+    margin: 2rem auto 0;
+    scroll-margin-top: calc(var(--portal-header-height, 72px) + 1rem);
+}
+
+/* Footer */
+.college-footer {
+    background: #111827;
+    color: #dbe3ef;
+    border-top: 6px solid #b91c1c;
+    padding: 3rem 0 2rem;
+    line-height: 1.6;
+}
+
+.college-footer a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.college-footer a:hover {
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.college-footer a:focus-visible {
+    outline: 2px solid #fca5a5;
+    outline-offset: 4px;
+}
+
+.footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.footer-logo {
+    display: grid;
+    place-items: center;
+    flex: 0 0 3rem;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: #fff;
+    color: #991b1b;
+    font-weight: 800;
+}
+
+.footer-brand strong {
+    display: block;
+    color: #fff;
+    font-size: 1.15rem;
+}
+
+.footer-brand-subtitle {
+    display: block;
+    color: #aebacf;
+}
+
+.college-footer .footer-heading {
+    margin-bottom: 1rem;
+    color: #fff;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.footer-links {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.footer-contact {
+    font-style: normal;
+    overflow-wrap: anywhere;
+}
+
+.footer-bottom {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid #374151;
+    color: #aebacf;
+    font-size: 0.9rem;
+}
+
+/* Animations and responsive styles */
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pop {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes float {
+    0%,
+    100% {
+        transform: translate(0, 0);
+    }
+
+    50% {
+        transform: translate(-30px, 24px);
+    }
+}
+
+.department-card:nth-child(2),
+.staff-card:nth-child(2) {
+    animation-delay: 0.07s;
+}
+
+.department-card:nth-child(3),
+.staff-card:nth-child(3) {
+    animation-delay: 0.14s;
+}
+
+.department-card:nth-child(4),
+.staff-card:nth-child(4) {
+    animation-delay: 0.21s;
+}
+
+.department-card:nth-child(5),
+.staff-card:nth-child(5) {
+    animation-delay: 0.28s;
+}
+
+.department-card:nth-child(6),
+.staff-card:nth-child(6) {
+    animation-delay: 0.35s;
+}
+
+.department-card:nth-child(n + 7),
+.staff-card:nth-child(n + 7) {
+    animation-delay: 0.42s;
+}
+
+@media (max-width: 575.98px) {
+    .admission-card .btn-accent,
+    .register-page .btn-accent {
+        width: 100%;
+    }
+
+    #home.hero {
+        background:
+            linear-gradient(rgba(8, 20, 17, 0.74), rgba(8, 20, 17, 0.74)),
+            url("./college-campus.jpg") 60% center / cover no-repeat,
+            #102c23;
+    }
+
+    .staff-page .staff-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+.portal-links {
+    align-items: center;
+}
+
+.portal-college-brand {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    margin-inline-end: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    background: #fff;
+    border-radius: 0.25rem;
+}
+
+.portal-college-brand .portal-college-logo {
+    display: block;
+    width: clamp(9rem, 18vw, 12rem);
+    height: auto;
+}

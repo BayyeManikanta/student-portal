@@ -1,0 +1,8 @@
+**/node_modules
+**/target
+**/build
+**/.git
+**/.env*
+**/application-local.properties
+**/application-cloudtest.properties
+**/GeneratePasswordHash.java

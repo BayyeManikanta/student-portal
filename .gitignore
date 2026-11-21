@@ -1,0 +1,9 @@
+**/node_modules/
+**/target/
+**/build/
+**/.env*
+!**/.env.example
+**/application-local.properties
+**/GeneratePasswordHash.java
+*.log
+backend/src/main/resources/static/
