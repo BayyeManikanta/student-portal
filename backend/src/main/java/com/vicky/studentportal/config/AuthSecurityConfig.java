@@ -54,9 +54,14 @@ public class AuthSecurityConfig {
 
         corsSource.registerCorsConfiguration("/auth/**", cors);
         corsSource.registerCorsConfiguration("/admissions/**", cors);
-
+        corsSource.registerCorsConfiguration("/api/privacy/**", cors);
         return http
-            .securityMatcher("/auth/**", "/admissions", "/admissions/**")
+            .securityMatcher(
+    "/auth/**",
+    "/admissions",
+    "/admissions/**",
+    "/api/privacy/**"
+)
             .cors(config -> config.configurationSource(corsSource))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/auth/csrf", "/auth/register").permitAll()
@@ -65,6 +70,10 @@ public class AuthSecurityConfig {
                     .hasRole("TEACHER")
                 .requestMatchers("/admissions", "/admissions/**")
                     .hasRole("STUDENT")
+                   .requestMatchers("/api/privacy/admin", "/api/privacy/admin/**")
+    .hasRole("PRIVACY_ADMIN")
+.requestMatchers("/api/privacy/**")
+    .hasRole("STUDENT")
                 .anyRequest().authenticated())
             .exceptionHandling(errors -> errors
                 .authenticationEntryPoint(

@@ -24,6 +24,9 @@ import Register from "./Register";
 import Login from "./Login";
 import MyApplications from "./MyApplications";
 import TeacherReview from "./TeacherReview";
+import PrivacyNotice from "./PrivacyNotice";
+import PrivacyCentre from "./PrivacyCentre";
+import PrivacyAdmin from "./PrivacyAdmin";
 
 import { getCurrentStudent, logoutStudent } from "./AuthService";
 
@@ -130,6 +133,8 @@ function Portal() {
 
     const isTeacher =
         role === "TEACHER" || role === "ROLE_TEACHER";
+        const isPrivacyAdmin =
+    role === "PRIVACY_ADMIN" || role === "ROLE_PRIVACY_ADMIN";
 
     useEffect(() => {
         let active = true;
@@ -352,8 +357,23 @@ function Portal() {
                                                     <span>My Applications</span>
                                                 </Link>
                                             )}
+                                            {showApplications && (
+    <Link to="/privacy-centre">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z" />
+        </svg>
+        <span>Privacy Centre</span>
+    </Link>
+)}
 
-                                            <button
+        {isPrivacyAdmin && (
+    <Link to="/privacy-admin">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z" />
+        </svg>
+        <span>Review Privacy Requests</span>
+    </Link>
+)}                                    <button
                                                 type="button"
                                                 onClick={handleMenuLogout}
                                                 disabled={signingOut}
@@ -431,6 +451,9 @@ function Portal() {
                 <Route path="/staff" element={<Staff />} />
                 <Route path="/admission" element={<AdmissionForm />} />
                 <Route path="/register" element={<Register />} />
+                <Route path="/privacy" element={<PrivacyNotice />} />
+                <Route path="/privacy-centre" element={<PrivacyCentre />} />
+                <Route path="/privacy-admin" element={<PrivacyAdmin />} />
                 <Route path="/teacher-review" element={<TeacherReview />} />
 
                 <Route

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { registerStudent } from "./AuthService";
 
 export default function Register() {
@@ -104,7 +104,13 @@ export default function Register() {
                             required
                         />
                     </div>
-
+                     <p className="small">
+    Before creating an account, read our{" "}
+    <Link to="/privacy" target="_blank" rel="noopener noreferrer">
+        Privacy Notice
+    </Link>{" "}
+    to understand how your information is used.
+</p>
                     <button className="btn btn-accent" type="submit" disabled={submitting}>
                         {submitting ? "Creating account…" : "Create account"}
                     </button>

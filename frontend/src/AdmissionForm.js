@@ -70,14 +70,6 @@ const mobileInput = {
 
 const basicFields = [
     { name: "fullName", label: "Full Name", required: true },
-    {
-        name: "aadhaarNumber",
-        label: "Aadhaar Card Number",
-        inputMode: "numeric",
-        pattern: "[0-9]{12}",
-        maxLength: 12,
-        title: "Enter the 12-digit Aadhaar number without spaces",
-    },
     { name: "dateOfBirth", label: "Date of birth", type: "date", required: true },
     {
         name: "gender",
@@ -228,10 +220,6 @@ function FormField({ field, value, onChange }) {
 }
 
 function reviewValue(field, value) {
-    if (field.name === "aadhaarNumber") {
-        return `•••• •••• ${value.slice(-4)}`;
-    }
-
     return field.options?.find(([optionValue]) => optionValue === value)?.[1] ?? value;
 }
 
@@ -686,6 +674,13 @@ export default function AdmissionForm({ embedded = false }) {
                         Your application uses the email from your signed-in account.
                         Fields marked * are required.
                     </p>
+                    <p className="small">
+    Before entering your details, read our{" "}
+    <Link to="/privacy" target="_blank" rel="noopener noreferrer">
+        Privacy Notice
+    </Link>{" "}
+    to understand how your information is used.
+</p>
 
                     {groups.map(({ title, fields }) => (
                         <fieldset key={title} className="mb-4">

@@ -6,7 +6,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 @Controller
 public class FrontendController {
-    @GetMapping({"/login", "/register", "/profile", "/my-applications",
+    @GetMapping({"/login", "/register", "/profile", "/my-applications","/privacy",
+"/privacy-centre",
+"/privacy-admin",
         "/teacher-review", "/departments", "/staff", "/admission",
         "/add-student", "/get", "/edit/{sid}"})
     public String frontend() {

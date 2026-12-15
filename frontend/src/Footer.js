@@ -33,6 +33,7 @@ export default function Footer() {
                             <li><Link to="/#home">Home</Link></li>
                             <li><Link to="/#departments">Departments</Link></li>
                             <li><Link to="/#staff">Staff</Link></li>
+                            <li><Link to="/privacy">Privacy Notice</Link></li>
                         </ul>
                     </nav>
 
