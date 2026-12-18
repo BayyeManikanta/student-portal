@@ -10,7 +10,7 @@ import java.time.LocalDate;
 public class AdmissionApplication {
 
     public enum Status {
-        SUBMITTED, APPROVED, REJECTED, CANCELLED
+        SUBMITTED, NEEDS_CORRECTION, APPROVED, REJECTED, CANCELLED
     }
     @Column(name = "applicant_state", length = 100)
     private String state;
@@ -266,5 +266,112 @@ public class AdmissionApplication {
         this.tenthPercentage = percentage;
         this.tenthCgpa = cgpa;
         this.tenthCgpaScale = cgpaScale;
+    }
+
+    public String getState() { return state; }
+    public String getDistrict() { return district; }
+    public Long getAccountId() { return accountId; }
+    public String getAddressLine1() { return addressLine1; }
+    public String getAddressLine2() { return addressLine2; }
+    public String getCity() { return city; }
+    public String getPinCode() { return pinCode; }
+    public String getEmail() { return email; }
+    public String getQualifyingExam() { return qualifyingExam; }
+    public String getPreviousInstitution() { return previousInstitution; }
+    public String getEducationBoard() { return educationBoard; }
+    public String getIntermediateGroup() { return intermediateGroup; }
+    public String getHallTicketNumber() { return hallTicketNumber; }
+    public Integer getPassingYear() { return passingYear; }
+    public String getGradingType() { return gradingType; }
+    public BigDecimal getQualifyingPercentage() { return qualifyingPercentage; }
+    public BigDecimal getQualifyingCgpa() { return qualifyingCgpa; }
+    public BigDecimal getQualifyingCgpaScale() { return qualifyingCgpaScale; }
+    public String getEntryType() { return entryType; }
+    public String getSecondChoiceDepartment() { return secondChoiceDepartment; }
+    public String getEntranceExam() { return entranceExam; }
+    public String getOtherEntranceExam() { return otherEntranceExam; }
+    public String getEntranceHallTicketNumber() { return entranceHallTicketNumber; }
+    public Integer getEntranceRank() { return entranceRank; }
+    public String getHostelRequired() { return hostelRequired; }
+    public String getTransportRequired() { return transportRequired; }
+    public String getTenthSchoolName() { return tenthSchoolName; }
+    public String getTenthBoard() { return tenthBoard; }
+    public String getTenthRollNumber() { return tenthRollNumber; }
+    public Integer getTenthPassingYear() { return tenthPassingYear; }
+    public String getTenthGradingType() { return tenthGradingType; }
+    public java.math.BigDecimal getTenthPercentage() { return tenthPercentage; }
+    public java.math.BigDecimal getTenthCgpa() { return tenthCgpa; }
+    public java.math.BigDecimal getTenthCgpaScale() { return tenthCgpaScale; }
+    public String getFatherName() { return fatherName; }
+    public String getFatherMobileNumber() { return fatherMobileNumber; }
+    public String getMotherName() { return motherName; }
+    public String getMotherMobileNumber() { return motherMobileNumber; }
+    public String getGuardianName() { return guardianName; }
+    public String getGuardianMobileNumber() { return guardianMobileNumber; }
+    public LocalDate getDateOfBirth() { return dateOfBirth; }
+    public String getGender() { return gender; }
+    public String getMobileNumber() { return mobileNumber; }
+    public String getAlternateMobileNumber() { return alternateMobileNumber; }
+    public Boolean getDeclarationAccepted() { return declarationAccepted; }
+    public void copyDetailsFrom(AdmissionApplication source) {
+        this.state = source.state;
+        this.district = source.district;
+        this.addressLine1 = source.addressLine1;
+        this.addressLine2 = source.addressLine2;
+        this.city = source.city;
+        this.pinCode = source.pinCode;
+        this.fullName = source.fullName;
+        this.department = source.department;
+        this.qualifyingExam = source.qualifyingExam;
+        this.previousInstitution = source.previousInstitution;
+        this.educationBoard = source.educationBoard;
+        this.intermediateGroup = source.intermediateGroup;
+        this.hallTicketNumber = source.hallTicketNumber;
+        this.passingYear = source.passingYear;
+        this.gradingType = source.gradingType;
+        this.qualifyingPercentage = source.qualifyingPercentage;
+        this.qualifyingCgpa = source.qualifyingCgpa;
+        this.qualifyingCgpaScale = source.qualifyingCgpaScale;
+        this.entryType = source.entryType;
+        this.secondChoiceDepartment = source.secondChoiceDepartment;
+        this.entranceExam = source.entranceExam;
+        this.otherEntranceExam = source.otherEntranceExam;
+        this.entranceHallTicketNumber = source.entranceHallTicketNumber;
+        this.entranceRank = source.entranceRank;
+        this.hostelRequired = source.hostelRequired;
+        this.transportRequired = source.transportRequired;
+        this.tenthSchoolName = source.tenthSchoolName;
+        this.tenthBoard = source.tenthBoard;
+        this.tenthRollNumber = source.tenthRollNumber;
+        this.tenthPassingYear = source.tenthPassingYear;
+        this.tenthGradingType = source.tenthGradingType;
+        this.tenthPercentage = source.tenthPercentage;
+        this.tenthCgpa = source.tenthCgpa;
+        this.tenthCgpaScale = source.tenthCgpaScale;
+        this.fatherName = source.fatherName;
+        this.fatherMobileNumber = source.fatherMobileNumber;
+        this.motherName = source.motherName;
+        this.motherMobileNumber = source.motherMobileNumber;
+        this.guardianName = source.guardianName;
+        this.guardianMobileNumber = source.guardianMobileNumber;
+        this.dateOfBirth = source.dateOfBirth;
+        this.gender = source.gender;
+        this.mobileNumber = source.mobileNumber;
+        this.alternateMobileNumber = source.alternateMobileNumber;
+        this.declarationAccepted = source.declarationAccepted;
+    }
+    @Lob
+    @Column(name = "automated_review_json", columnDefinition = "TEXT")
+    private String automatedReviewJson;
+    @Column(name = "automated_reviewed_at")
+    private java.time.LocalDateTime automatedReviewedAt;
+    public String getAutomatedReviewJson() { return automatedReviewJson; }
+    public java.time.LocalDateTime getAutomatedReviewedAt() { return automatedReviewedAt; }
+    public boolean isEditable() { return status == Status.SUBMITTED || status == Status.NEEDS_CORRECTION; }
+    public void recordAutomatedReview(String status, String report) {
+        if (!isEditable()) throw new IllegalStateException("Application is already decided");
+        this.status = Status.valueOf(status);
+        automatedReviewJson = report;
+        automatedReviewedAt = java.time.LocalDateTime.now(java.time.ZoneOffset.UTC);
     }
 }

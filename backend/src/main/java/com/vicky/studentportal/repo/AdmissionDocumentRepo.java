@@ -14,6 +14,9 @@ import com.vicky.studentportal.model.AdmissionDocument;
 public interface AdmissionDocumentRepo
         extends JpaRepository<AdmissionDocument, Long> {
 
+    List<AdmissionDocument> findAllByApplicationId(Long applicationId);
+    Optional<AdmissionDocument> findByApplicationIdAndDocumentType(Long applicationId, String documentType);
+
     boolean existsByApplicationIdAndDocumentType(
         Long applicationId, String documentType
     );
@@ -40,7 +43,7 @@ public interface AdmissionDocumentRepo
         WHERE d.application_id = :applicationId
           AND d.document_type = :documentType
           AND a.account_id = :accountId
-          AND a.status = 'SUBMITTED'
+          AND a.status IN ('SUBMITTED', 'NEEDS_CORRECTION')
         """, nativeQuery = true)
     int replaceSubmittedDocument(
         @Param("applicationId") Long applicationId,

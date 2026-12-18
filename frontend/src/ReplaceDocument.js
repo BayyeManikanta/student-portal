@@ -68,17 +68,19 @@ export default function ReplaceDocument({ applicationId }) {
                 setError("This application is unavailable for your account.");
             } else if (status === 409) {
                 setError(
-                    "Replacement requires a pending application and an existing document of the selected type. Refresh the page to check the application status."
+                    "Documents can only be changed while the application is pending or needs correction. Refresh to check its status."
                 );
             } else if (status === 413) {
                 setError("Choose a file that is 5 MB or smaller.");
             } else if (status === 415) {
                 setError("The file must contain a PDF, JPEG, or PNG document.");
+            } else if (status === 422 || status === 503) {
+                setError(exception.response?.data?.message ?? "The memo could not be verified. Upload a clearer correct memo or retry later.");
             } else if (status === 400) {
                 setError("Check the selected file and try again.");
             } else {
                 setError(
-                    "Could not confirm the replacement. Refresh the page and check with your teacher before trying again."
+                    "Could not confirm the replacement. Refresh the application review before trying again."
                 );
             }
         } finally {
@@ -88,11 +90,11 @@ export default function ReplaceDocument({ applicationId }) {
 
     return (
         <section className="border rounded p-3 mt-3">
-            <h3 className="h5">Replace a document</h3>
+            <h3 className="h5">Upload or replace a memo</h3>
 
             <p className="small text-muted">
-                Upload a clearer copy of a document you already submitted.
-                This replaces the previous file.
+                Upload a missing memo or a clearer copy. A replacement is checked before it replaces an existing file.
+                Refresh after uploading to see the latest review and application status.
             </p>
 
             {error && (

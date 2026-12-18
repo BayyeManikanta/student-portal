@@ -2,6 +2,7 @@ package com.vicky.studentportal.config;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -33,6 +34,7 @@ public class AuthSecurityConfig {
     @Bean
     UserDetailsService userDetailsService(StudentAccountRepo accounts) {
         return input -> accounts.findByEmail(input.trim().toLowerCase(Locale.ROOT))
+            .filter(account -> Set.of("STUDENT", "PRIVACY_ADMIN").contains(account.getRole()))
             .map(account -> User.withUsername(account.getEmail())
                 .password(account.getPasswordHash())
                 .roles(account.getRole())
@@ -60,14 +62,16 @@ public class AuthSecurityConfig {
     "/auth/**",
     "/admissions",
     "/admissions/**",
+    "/teacher-review", "/teacher-review/**",
     "/api/privacy/**"
 )
             .cors(config -> config.configurationSource(corsSource))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/auth/csrf", "/auth/register").permitAll()
-                .requestMatchers(HttpMethod.GET, "/admissions/total").permitAll()
+                .requestMatchers(HttpMethod.GET, "/admissions/total", "/admissions/review-configuration").permitAll()
                 .requestMatchers("/admissions/review", "/admissions/review/**")
-                    .hasRole("TEACHER")
+                    .denyAll()
+                .requestMatchers("/teacher-review", "/teacher-review/**").denyAll()
                 .requestMatchers("/admissions", "/admissions/**")
                     .hasRole("STUDENT")
                    .requestMatchers("/api/privacy/admin", "/api/privacy/admin/**")

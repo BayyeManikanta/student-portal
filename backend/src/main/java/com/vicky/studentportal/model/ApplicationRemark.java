@@ -15,8 +15,9 @@ public class ApplicationRemark {
     @JoinColumn(name = "application_id", nullable = false)
     private AdmissionApplication application;
 
-    @Column(nullable = false)
-    private String teacherEmail;
+    // Preserve the existing database column solely as historical author metadata.
+    @Column(name = "teacher_email", nullable = false)
+    private String authorEmail;
 
     @Column(nullable = false, length = 1000)
     private String comment;
@@ -28,9 +29,9 @@ public class ApplicationRemark {
     }
 
     public ApplicationRemark(
-            AdmissionApplication application, String teacherEmail, String comment) {
+            AdmissionApplication application, String authorEmail, String comment) {
         this.application = application;
-        this.teacherEmail = teacherEmail;
+        this.authorEmail = authorEmail;
         this.comment = comment;
         this.createdAt = Instant.now();
     }
@@ -39,8 +40,8 @@ public class ApplicationRemark {
         return id;
     }
 
-    public String getTeacherEmail() {
-        return teacherEmail;
+    public String getAuthorEmail() {
+        return authorEmail;
     }
 
     public String getComment() {

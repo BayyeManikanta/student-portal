@@ -6,3 +6,7 @@
 **/application-local.properties
 **/application-cloudtest.properties
 **/GeneratePasswordHash.java
+**/.venv
+**/__pycache__
+**/tessdata
+ocr/samples

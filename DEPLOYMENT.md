@@ -21,7 +21,8 @@ Do not configure REACT_APP_API_URL for this same-origin deployment.
 
 ## Database prerequisites
 
-Import the structure-only SQL export into the empty hosted mydb database.
+For a new empty database only, import the structure-only SQL export. Do not
+re-import a full schema dump over the existing live mydb database.
 The production profile validates rather than modifies the schema.
 Tables must include admission_documents.uploaded_at and the unique key on
 (application_id, document_type). Allow the deployed service's connections in
@@ -29,18 +30,27 @@ TiDB's network access settings; the desktop IP allowance alone does not allow
 the deployed service. Restrict access to the service's documented outbound
 addresses where supported.
 
-The schema export contains no accounts. Register a new account and, using an
-authorized database connection, assign TEACHER to the intended teacher account.
-Do not deploy the old shared demonstration teacher password.
+Apply database/002_automated_review.sql and database/003_retire_teacher_role.sql
+first in student_portal_test; use a separately reviewed production database
+selection during deployment. Production copies explicitly targeting mydb are
+in database/production/: apply 002 then 003 only after checking existing
+columns/tables and backing up the live database. Migration 003 disables former teacher accounts
+without deleting admission records. No teacher account is created or supported.
+Only STUDENT and PRIVACY_ADMIN may log in; privacy administration cannot approve
+or reject admission applications. Retired manual-review APIs are denied.
 
 ## Local development
 
 Run the frontend with npm ci followed by npm start from frontend/.
-In a separate PowerShell terminal in backend/, set DB_PASSWORD privately and
-run .\mvnw.cmd spring-boot:run for the local database configuration.
-For TiDB testing set DB_URL, DB_USERNAME and DB_PASSWORD and run:
+Follow AUTOMATED_REVIEW.md to install local OCR. In a separate PowerShell
+terminal at the repository root, set DB_URL, DB_USERNAME and DB_PASSWORD
+privately for student_portal_test, then run:
 
-    .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=cloudtest"
+    .\scripts\start-automated-review.ps1
+
+Both automated review and deterministic decisions must remain enabled; there
+is no manual fallback. Configure OCR paths/language packs and admission policy
+explicitly in production, and benchmark the container before deployment.
 
 Only production uses secure HTTPS session cookies. The default and cloudtest
 profiles support local HTTP. Development React defaults to localhost:3304;
@@ -57,11 +67,48 @@ skips test execution because the existing context test needs a database;
 perform the live checks below separately.
 
 After deployment verify /healthz and direct visits/refreshes to /login,
-/profile and /teacher-review. Check registration, session login, admission
-submission, both document uploads, teacher remarks, replacement and decisions.
-Test document downloads and a non-owner's denied access. Old /student CRUD
+/profile, /privacy-centre and /privacy-admin (with appropriate accounts). Check
+student registration/login, both document uploads, automated decisions, correction
+and resubmission. Old /teacher-review and /admissions/review/** URLs must be
+blocked, including for a former teacher session. Test non-owner access denial
+and privacy administrator access separately. Old /student CRUD
 endpoints are denied in production; admissions endpoints retain role checks
 and CSRF protection. A free Render instance may sleep and restart; in-memory
 login sessions are lost on restart. Documents and accounts persist in TiDB.
 
 No cloud deployment has been performed by preparing these files.
+## OCR container configuration
+
+The runtime installs Python, Tesseract English, Pillow and PDFium, then switches
+ to a non-root user. Build-time smoke checks verify OCR imports, executable access
+and a readable application JAR. No database credentials are embedded in the image.
+Fictional sample uploads are excluded from the Docker build context.
+
+Required production settings (values are selected policy, not credentials):
+
+| Setting | Value |
+|---|---|
+| SPRING_PROFILES_ACTIVE | prod |
+| ADMISSION_REVIEW_ENABLED | true |
+| ADMISSION_AUTO_APPROVE | true |
+| ADMISSION_MINIMUM_TENTH | 50 for the tested demo policy |
+| ADMISSION_MINIMUM_QUALIFYING | 50 for the tested demo policy |
+| ADMISSION_POLICY_VERSION | demo-50-v1 for the tested demo policy |
+| OCR_PYTHON | /opt/ocr/venv/bin/python (image default) |
+| OCR_SCRIPT | /opt/ocr/reviewer.py (image default) |
+| TESSERACT_CMD | /usr/bin/tesseract (image default) |
+| OCR_LANGUAGES | eng (image default) |
+
+Do not carry Windows OCR paths or the outage-test stub into Render environment
+settings. Do not override the image paths unless deploying a compatible worker.
+Keep current production DB credentials private and DB_URL targeting mydb, not
+the test schema. Render supplies PORT; the app listens on 0.0.0.0. No teacher flag
+is required or supported. Confirm the institution's rules before real admissions;
+the tested 50-percent thresholds are explicitly demo rules.
+
+Docker was not found in PATH or its standard Windows installation path during
+this readiness check. The Docker build and non-root smoke checks have not run.
+A successful React build and Java compilation do not establish container success.
+No production migrations, pushes or deployment were performed in this check.
+Benchmark OCR memory/latency on the target instance with fictional files before
+real uploads; the free configuration has not been capacity-tested.

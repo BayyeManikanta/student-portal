@@ -9,7 +9,7 @@ public class FrontendController {
     @GetMapping({"/login", "/register", "/profile", "/my-applications","/privacy",
 "/privacy-centre",
 "/privacy-admin",
-        "/teacher-review", "/departments", "/staff", "/admission",
+        "/departments", "/staff", "/admission", "/admission/edit/{applicationId}",
         "/add-student", "/get", "/edit/{sid}"})
     public String frontend() {
         return "forward:/index.html";

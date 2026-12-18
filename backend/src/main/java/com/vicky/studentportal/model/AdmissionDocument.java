@@ -35,6 +35,9 @@ public class AdmissionDocument {
     @Column(name = "file_data", nullable = false, columnDefinition = "MEDIUMBLOB")
     private byte[] fileData;
 
+    @Column(name = "uploaded_at", insertable = false)
+    private java.time.Instant uploadedAt;
+
     protected AdmissionDocument() {
         // Required by JPA.
     }
@@ -56,4 +59,11 @@ public class AdmissionDocument {
     public Long getId() {
         return id;
     }
+    public void replace(String filename, String type, byte[] data) {
+        originalFilename = filename; contentType = type; fileData = data; fileSizeBytes = data.length;
+        uploadedAt = java.time.Instant.now();
+    }
+    public String getDocumentType() { return documentType; }
+    public String getContentType() { return contentType; }
+    public byte[] getFileData() { return fileData; }
 }

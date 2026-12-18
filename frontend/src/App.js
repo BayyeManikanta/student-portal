@@ -23,7 +23,6 @@ import AdmissionForm from "./AdmissionForm";
 import Register from "./Register";
 import Login from "./Login";
 import MyApplications from "./MyApplications";
-import TeacherReview from "./TeacherReview";
 import PrivacyNotice from "./PrivacyNotice";
 import PrivacyCentre from "./PrivacyCentre";
 import PrivacyAdmin from "./PrivacyAdmin";
@@ -131,10 +130,8 @@ function Portal() {
     const showApplications =
         role === "STUDENT" || role === "ROLE_STUDENT";
 
-    const isTeacher =
-        role === "TEACHER" || role === "ROLE_TEACHER";
-        const isPrivacyAdmin =
-    role === "PRIVACY_ADMIN" || role === "ROLE_PRIVACY_ADMIN";
+    const isPrivacyAdmin =
+        role === "PRIVACY_ADMIN" || role === "ROLE_PRIVACY_ADMIN";
 
     useEffect(() => {
         let active = true;
@@ -318,27 +315,6 @@ function Portal() {
                                                 <span>My Profile</span>
                                             </Link>
 
-                                            {isTeacher && (
-                                                <Link to="/teacher-review">
-                                                    <svg
-                                                        viewBox="0 0 24 24"
-                                                        aria-hidden="true"
-                                                    >
-                                                        <rect
-                                                            x="5"
-                                                            y="3"
-                                                            width="14"
-                                                            height="18"
-                                                            rx="2"
-                                                        />
-                                                        <path d="M9 8h6M9 12h6M9 16h4" />
-                                                    </svg>
-                                                    <span>
-                                                        Review Applications
-                                                    </span>
-                                                </Link>
-                                            )}
-
                                             {showApplications && (
                                                 <Link to="/profile#my-applications">
                                                     <svg
@@ -450,11 +426,12 @@ function Portal() {
                 <Route path="/departments" element={<Departments />} />
                 <Route path="/staff" element={<Staff />} />
                 <Route path="/admission" element={<AdmissionForm />} />
+                <Route path="/admission/edit/:applicationId" element={<AdmissionForm />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/privacy" element={<PrivacyNotice />} />
                 <Route path="/privacy-centre" element={<PrivacyCentre />} />
                 <Route path="/privacy-admin" element={<PrivacyAdmin />} />
-                <Route path="/teacher-review" element={<TeacherReview />} />
+                <Route path="/teacher-review" element={<Navigate to="/profile" replace />} />
 
                 <Route
                     path="/login"

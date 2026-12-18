@@ -1,7 +1,8 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import { departments } from "./Departments";
-import { submitAdmission, uploadAdmissionDocument } from "./AdmissionService";
+import { submitAdmission, uploadAdmissionDocument, replaceAdmissionDocument, getApplicationDetails, getAutomatedReview, resubmitApplication, getReviewConfiguration, requestAutomatedReview } from "./AdmissionService";
+import AutomatedReview from "./AutomatedReview";
 
 const MAX_MEMO_SIZE = 5 * 1024 * 1024;
 const MEMO_ACCEPT = ".pdf,.jpg,.jpeg,.png";
@@ -224,6 +225,10 @@ function reviewValue(field, value) {
 }
 
 export default function AdmissionForm({ embedded = false }) {
+    const { applicationId: correctionId } = useParams();
+    const [loadingDetails, setLoadingDetails] = useState(Boolean(correctionId));
+    const [detailsReady, setDetailsReady] = useState(false);
+    const [correctionStatus, setCorrectionStatus] = useState(null);
     const [form, setForm] = useState({ declarationAccepted: false });
     const [reviewing, setReviewing] = useState(false);
     const [application, setApplication] = useState(null);
@@ -401,7 +406,7 @@ export default function AdmissionForm({ embedded = false }) {
         setNeedsLogin(false);
 
         const missingMemo = memoDocuments.find(({ type }) => !memoFiles[type]);
-        if (missingMemo) {
+        if (missingMemo && !correctionId) {
             setError(`Attach your ${missingMemo.label} before reviewing.`);
             return;
         }
@@ -447,23 +452,25 @@ export default function AdmissionForm({ embedded = false }) {
 
     async function uploadMemos(applicationId, documents) {
         setUploadingMemo(true);
+        let complete = true;
 
         try {
             for (const { type } of documents) {
                 setMemoErrors((previous) => ({ ...previous, [type]: "" }));
 
                 try {
-                    const { data } = await uploadAdmissionDocument(
-                        applicationId, memoFiles[type], type
-                    );
+                    const { data } = correctionId
+                        ? await replaceAdmissionDocument(applicationId, type, memoFiles[type])
+                        : await uploadAdmissionDocument(applicationId, memoFiles[type], type);
                     setUploadedMemos((previous) => ({ ...previous, [type]: data }));
                 } catch (exception) {
                     const status = exception.response?.status;
 
-                    if (status === 409) {
+                    if (status === 409 && !correctionId) {
                         setUploadedMemos((previous) => ({ ...previous, [type]: {} }));
                         continue;
                     }
+                    complete = false;
 
                     const messages = {
                         401: "Sign in with the student account that owns this application.",
@@ -474,8 +481,16 @@ export default function AdmissionForm({ embedded = false }) {
 
                     setMemoErrors((previous) => ({
                         ...previous,
-                        [type]: messages[status] ?? "The upload failed. Try again.",
+                        [type]: exception.response?.data?.message ?? messages[status] ?? "The upload failed. Try again.",
                     }));
+                }
+            }
+            if (complete) {
+                try {
+                    const { data: config } = await getReviewConfiguration();
+                    if (config.automatedReview) await requestAutomatedReview(applicationId);
+                } catch {
+                    setError("Your application is saved. Open My Applications and use Review / resubmit checks to confirm the latest result.");
                 }
             }
         } finally {
@@ -489,7 +504,7 @@ export default function AdmissionForm({ embedded = false }) {
         setNeedsLogin(false);
 
         const missingMemo = memoDocuments.find(({ type }) => !memoFiles[type]);
-        if (missingMemo) {
+        if (missingMemo && !correctionId) {
             setError(`Attach your ${missingMemo.label} before submitting.`);
             return;
         }
@@ -509,8 +524,10 @@ export default function AdmissionForm({ embedded = false }) {
         }
 
         try {
-            const { data } = await submitAdmission(payload);
-            await uploadMemos(data.applicationId, memoDocuments);
+            const { data } = correctionId
+                ? await resubmitApplication(correctionId, payload)
+                : await submitAdmission(payload);
+            await uploadMemos(data.applicationId, memoDocuments.filter(({ type }) => memoFiles[type]));
             setApplication(data);
         } catch (exception) {
             const status = exception.response?.status;
@@ -522,6 +539,9 @@ export default function AdmissionForm({ embedded = false }) {
                 setError("Could not authorize the submission. Sign in with a student account and retry.");
             } else if (status === 400) {
                 setError("The server rejected the application. Review your details and try again.");
+            } else if (status === 409 && correctionId) {
+                setCorrectionStatus("DECIDED");
+                setError("This application has already been decided and cannot be edited.");
             } else {
                 setError("Could not submit your application. Please try again.");
             }
@@ -529,6 +549,26 @@ export default function AdmissionForm({ embedded = false }) {
             setSubmitting(false);
         }
     }
+
+    useEffect(() => {
+        if (!correctionId) return;
+        let active = true;
+        setLoadingDetails(true);
+        setDetailsReady(false);
+        setCorrectionStatus(null);
+        setError("");
+        setApplication(null);
+        setReviewing(false);
+        Promise.all([getApplicationDetails(correctionId), getAutomatedReview(correctionId)]).then(([{ data }, { data: report }]) => {
+            if (!active) return;
+            setCorrectionStatus(report.status);
+            setDetailsReady(true);
+            setForm(Object.fromEntries(Object.entries(data).map(([key, value]) =>
+                [key, key === "declarationAccepted" ? false : value == null ? "" : String(value)])));
+        }).catch(() => { if (active) setError("Could not load this application. Sign in as its owner and retry."); })
+          .finally(() => { if (active) setLoadingDetails(false); });
+        return () => { active = false; };
+    }, [correctionId]);
 
     const pendingMemos = memoDocuments.filter(({ type }) => !uploadedMemos[type]);
 
@@ -551,7 +591,7 @@ export default function AdmissionForm({ embedded = false }) {
                             accept={MEMO_ACCEPT}
                             onChange={(event) => handleMemoSelection(event, type)}
                             disabled={uploadingMemo}
-                            required={!retry}
+                            required={!retry && !correctionId}
                             aria-describedby={`${id}-help`}
                         />
                         <small id={`${id}-help`}>PDF, JPEG, or PNG up to 5 MB.</small>
@@ -583,7 +623,17 @@ export default function AdmissionForm({ embedded = false }) {
                 </div>
             )}
 
-            {application ? (
+            {loadingDetails ? <p role="status">Loading application.</p>
+            : correctionId && !detailsReady ? (
+                <Link to="/my-applications">Back to My Applications</Link>
+            ) : correctionId && correctionStatus && !["SUBMITTED", "NEEDS_CORRECTION"].includes(correctionStatus) ? (
+                <section className="admission-card">
+                    <Subheading className="h4">Application closed for changes</Subheading>
+                    <p>This application has already been decided or cancelled. Its details and documents cannot be edited.</p>
+                    <AutomatedReview applicationId={correctionId} />
+                    <Link to="/my-applications">View My Applications</Link>
+                </section>
+            ) : application ? (
                 <section className="alert alert-success admission-result">
                     <Subheading className="h4">
                         {pendingMemos.length === 0 ? "Application submitted" : "Application saved"}
@@ -591,7 +641,8 @@ export default function AdmissionForm({ embedded = false }) {
                     <p role="status">
                         Application ID <strong>{application.applicationId}</strong>
                     </p>
-                    <p>Status <strong>{application.status}</strong></p>
+                    <p>The latest status and reasons are shown below.</p>
+                    <AutomatedReview applicationId={application.applicationId} />
 
                     {memoDocuments.filter(({ type }) => uploadedMemos[type]).map(({ type, label }) => (
                         <p role="status" key={type}>
@@ -602,7 +653,7 @@ export default function AdmissionForm({ embedded = false }) {
                         </p>
                     ))}
 
-                    {pendingMemos.length > 0 && (
+                    {pendingMemos.length > 0 && !correctionId && (
                         <form
                             className="mb-3"
                             onSubmit={(event) => {
@@ -610,13 +661,13 @@ export default function AdmissionForm({ embedded = false }) {
                                 return uploadMemos(application.applicationId, pendingMemos);
                             }}
                         >
-                            {pendingMemos.map((document) => renderMemoPicker(document, true))}
+                            {!correctionId && pendingMemos.map((document) => renderMemoPicker(document, true))}
                             <button
                                 className="btn btn-accent mt-2"
                                 type="submit"
                                 disabled={uploadingMemo || pendingMemos.some(({ type }) => !memoFiles[type])}
                             >
-                                {uploadingMemo ? "Uploading…" : "Retry upload"}
+                                {uploadingMemo ? "Uploadingâ€¦" : "Retry upload"}
                             </button>
                         </form>
                     )}
@@ -644,7 +695,7 @@ export default function AdmissionForm({ embedded = false }) {
                     ))}
 
                     {memoDocuments.map(({ type, label }) => (
-                        <p key={type}>{label}: <strong>{memoFiles[type]?.name}</strong></p>
+                        <p key={type}>{label}: <strong>{memoFiles[type]?.name ?? "Keep the existing memo"}</strong></p>
                     ))}
 
                     <div className="d-flex flex-wrap gap-2">
@@ -663,8 +714,8 @@ export default function AdmissionForm({ embedded = false }) {
 
                         <button type="submit" className="btn btn-accent" disabled={submitting}>
                             {uploadingMemo
-                                ? "Uploading marks memos…"
-                                : submitting ? "Submitting…" : "Submit application"}
+                                ? "Uploading marks memosâ€¦"
+                                : submitting ? "Submittingâ€¦" : "Submit application"}
                         </button>
                     </div>
                 </form>

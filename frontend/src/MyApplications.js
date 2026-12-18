@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { getMyApplications } from "./AdmissionService";
 import ApplicationRemarks from "./ApplicationRemarks";
 import ReplaceDocument from "./ReplaceDocument";
+import AutomatedReview from "./AutomatedReview";
 
 export default function MyApplications({ embedded = false }) {
     const [applications, setApplications] = useState(null);
@@ -96,7 +97,11 @@ export default function MyApplications({ embedded = false }) {
                         applicationId={application.applicationId}
                     />
 
-                    {application.status === "SUBMITTED" && (
+                    <AutomatedReview applicationId={application.applicationId}
+                        onStatus={(status) => setApplications((previous) => previous.map((item) =>
+                            item.applicationId === application.applicationId ? { ...item, status } : item))} />
+
+                    {["SUBMITTED", "NEEDS_CORRECTION"].includes(application.status) && (
                         <ReplaceDocument
                             applicationId={application.applicationId}
                         />

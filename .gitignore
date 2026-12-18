@@ -6,4 +6,9 @@
 **/application-local.properties
 **/GeneratePasswordHash.java
 *.log
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/tessdata/
+ocr/samples/
 backend/src/main/resources/static/

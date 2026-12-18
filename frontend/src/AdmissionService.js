@@ -6,6 +6,32 @@ const api = axios.create({
     withCredentials: true,
 });
 
+export function getAutomatedReview(id) {
+    return api.get(`/admissions/mine/${id}/automated-review`);
+}
+
+export function getReviewConfiguration() {
+    return api.get("/admissions/review-configuration");
+}
+
+export function getApplicationDetails(id) {
+    return api.get(`/admissions/mine/${id}/details`);
+}
+
+export async function resubmitApplication(id, application) {
+    const { data } = await api.get("/auth/csrf");
+    return api.post(`/admissions/mine/${id}/resubmit`, application, {
+        headers: { "X-CSRF-TOKEN": data.token },
+    });
+}
+
+export async function requestAutomatedReview(id) {
+    const { data } = await api.get("/auth/csrf");
+    return api.post(`/admissions/mine/${id}/automated-review`, {}, {
+        headers: { "X-CSRF-TOKEN": data.token },
+    });
+}
+
 export async function submitAdmission(application) {
     const { data } = await api.get("/auth/csrf");
 
@@ -34,50 +60,10 @@ export async function uploadAdmissionDocument(
     });
 }
 
-export function getReviewApplications() {
-    return api.get("/admissions/review");
-}
-
-export function getReviewDocuments(applicationId) {
-    return api.get(`/admissions/review/${applicationId}/documents`);
-}
-
-export function downloadReviewDocument(applicationId, documentId) {
-    return api.get(
-        `/admissions/review/${applicationId}/documents/${documentId}`,
-        { responseType: "blob" }
-    );
-}
-export async function decideAdmission(applicationId, status) {
-    const { data } = await api.get("/auth/csrf");
-
-    return api.post(
-        `/admissions/review/${applicationId}/decision`,
-        { status },
-        {
-            headers: { "X-CSRF-TOKEN": data.token },
-        }
-    );
-}
 export function getStudentRemarks(applicationId) {
     return api.get(`/admissions/mine/${applicationId}/remarks`);
 }
 
-export function getTeacherRemarks(applicationId) {
-    return api.get(`/admissions/review/${applicationId}/remarks`);
-}
-
-export async function addTeacherRemark(applicationId, comment) {
-    const { data } = await api.get("/auth/csrf");
-
-    return api.post(
-        `/admissions/review/${applicationId}/remarks`,
-        { comment },
-        {
-            headers: { "X-CSRF-TOKEN": data.token },
-        }
-    );
-}
 export async function replaceAdmissionDocument(
     applicationId,
     documentType,

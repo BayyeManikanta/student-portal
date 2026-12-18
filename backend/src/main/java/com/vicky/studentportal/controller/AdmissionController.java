@@ -16,6 +16,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.transaction.annotation.Transactional;
+import com.vicky.studentportal.service.AutomatedAdmissionReview;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.vicky.studentportal.model.AdmissionApplication;
@@ -41,12 +44,14 @@ public class AdmissionController {
 
     private final AdmissionApplicationRepo repository;
     private final StudentAccountRepo accounts;
+    private final AutomatedAdmissionReview autoReview;
 
     public AdmissionController(
             AdmissionApplicationRepo repository,
-            StudentAccountRepo accounts) {
+            StudentAccountRepo accounts, AutomatedAdmissionReview autoReview) {
         this.repository = repository;
         this.accounts = accounts;
+        this.autoReview = autoReview;
     }
 
     public record ApplicationRequest(
@@ -121,7 +126,12 @@ public class AdmissionController {
             @RequestBody ApplicationRequest request,
             Authentication authentication) {
         StudentAccount account = getCurrentAccount(authentication);
+        AdmissionApplication saved = repository.saveAndFlush(validatedApplication(request, account));
+        if (autoReview.enabled()) autoReview.review(saved.getId(), account.getId());
+        return new ApplicationResponse(saved.getId(), repository.findById(saved.getId()).orElseThrow().getStatus());
+    }
 
+    private AdmissionApplication validatedApplication(ApplicationRequest request, StudentAccount account) {
         String fullName = requiredText(request.fullName(), "full name", 255);
         String department = requiredText(request.department(), "department", 20)
             .toUpperCase(Locale.ROOT);
@@ -209,8 +219,7 @@ public class AdmissionController {
 
         application.setDeclarationAccepted(true);
 
-        AdmissionApplication saved = repository.save(application);
-        return new ApplicationResponse(saved.getId(), saved.getStatus());
+        return application;
     }
 
     @GetMapping("/mine")
@@ -225,6 +234,76 @@ public class AdmissionController {
                 application.getStatus()
             ))
             .toList();
+    }
+
+    @GetMapping("/mine/{id}/details")
+    public ApplicationRequest details(@PathVariable Long id, Authentication authentication) {
+        StudentAccount account = getCurrentAccount(authentication);
+        AdmissionApplication application = autoReview.owned(id, account.getId());
+        return new ApplicationRequest(
+                application.getFullName(),
+                application.getDepartment(),
+                application.getState(),
+                application.getDistrict(),
+                application.getAddressLine1(),
+                application.getAddressLine2(),
+                application.getCity(),
+                application.getPinCode(),
+                application.getTenthSchoolName(),
+                application.getTenthBoard(),
+                application.getTenthRollNumber(),
+                application.getTenthPassingYear(),
+                application.getTenthGradingType(),
+                application.getTenthPercentage(),
+                application.getTenthCgpa(),
+                application.getTenthCgpaScale(),
+                application.getQualifyingExam(),
+                application.getPreviousInstitution(),
+                application.getEducationBoard(),
+                application.getIntermediateGroup(),
+                application.getHallTicketNumber(),
+                application.getPassingYear(),
+                application.getGradingType(),
+                application.getQualifyingPercentage(),
+                application.getQualifyingCgpa(),
+                application.getQualifyingCgpaScale(),
+                application.getEntryType(),
+                application.getSecondChoiceDepartment(),
+                application.getEntranceExam(),
+                application.getOtherEntranceExam(),
+                application.getEntranceHallTicketNumber(),
+                application.getEntranceRank(),
+                application.getHostelRequired(),
+                application.getTransportRequired(),
+                application.getFatherName(),
+                application.getFatherMobileNumber(),
+                application.getMotherName(),
+                application.getMotherMobileNumber(),
+                application.getGuardianName(),
+                application.getGuardianMobileNumber(),
+                application.getDateOfBirth(),
+                application.getGender(),
+                application.getMobileNumber(),
+                application.getAlternateMobileNumber(),
+                application.getDeclarationAccepted());
+    }
+
+    @PostMapping("/mine/{id}/resubmit")
+    @Transactional
+    public ApplicationResponse resubmit(@PathVariable Long id, @RequestBody ApplicationRequest input,
+            Authentication authentication) {
+        StudentAccount account = getCurrentAccount(authentication);
+        AdmissionApplication candidate = validatedApplication(input, account);
+        AdmissionApplication current = repository.findForUpdate(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Application not found"));
+        if (!java.util.Objects.equals(current.getAccountId(), account.getId()))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Application not found");
+        if (!current.isEditable()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Application already decided");
+        current.copyDetailsFrom(candidate);
+        if (autoReview.enabled()) current.recordAutomatedReview("NEEDS_CORRECTION",
+                "{\"status\":\"NEEDS_CORRECTION\",\"reasons\":[\"Application details updated. Finish any memo replacements, then resubmit checks.\"],\"policyVersion\":null,\"reviewedAt\":null,\"documents\":[]}");
+        repository.saveAndFlush(current);
+        return new ApplicationResponse(current.getId(), current.getStatus());
     }
 
     private void applyTenthDetails(
