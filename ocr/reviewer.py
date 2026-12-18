@@ -97,6 +97,16 @@ def classify_texts(pages, expected):
     return assessment("VALID", ["Academic memo content recognised. Issuer authenticity has not been verified."], **fields)
 
 
+def ocr_timeout_seconds():
+    try:
+        seconds = float(os.environ.get("OCR_TIMEOUT_SECONDS", "45"))
+    except ValueError:
+        raise RuntimeError("Invalid OCR timeout configuration") from None
+    if not 5 <= seconds <= 60:
+        raise RuntimeError("OCR timeout must be between 5 and 60 seconds")
+    return seconds
+
+
 def ocr_image(image):
     from PIL import Image, ImageOps
     if image.width * image.height > 16_000_000:
@@ -107,7 +117,7 @@ def ocr_image(image):
         image.save(path)
         result = subprocess.run([os.environ.get("TESSERACT_CMD", "tesseract"), str(path), "stdout",
                                  "-l", os.environ.get("OCR_LANGUAGES", "eng"), "--psm", "3", "tsv"],
-                                capture_output=True, timeout=15, check=True)
+                                capture_output=True, timeout=ocr_timeout_seconds(), check=True)
         rows = csv.DictReader(io.StringIO(result.stdout.decode("utf-8", errors="replace")), delimiter="\t")
         lines, confidences = {}, []
         for row in rows:

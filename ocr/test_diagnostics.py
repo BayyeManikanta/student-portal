@@ -1,6 +1,7 @@
 import base64
 import io
 import json
+import os
 import subprocess
 from types import SimpleNamespace
 import unittest
@@ -9,6 +10,14 @@ import reviewer
 
 
 class DiagnosticsTests(unittest.TestCase):
+    def test_configured_timeout_remains_bounded(self):
+        with patch.dict(os.environ, {"OCR_TIMEOUT_SECONDS": "45"}):
+            self.assertEqual(45, reviewer.ocr_timeout_seconds())
+        for value in ("0", "61", "NaN", "infinity", "invalid"):
+            with self.subTest(value=value), patch.dict(os.environ, {"OCR_TIMEOUT_SECONDS": value}):
+                with self.assertRaises(RuntimeError):
+                    reviewer.ocr_timeout_seconds()
+
     def run_failure(self, exception, code):
         payload = json.dumps(dict(data=base64.b64encode(b"fixture").decode(),
                                   contentType="image/png", expected="CLASS_10")).encode()

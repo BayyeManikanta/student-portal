@@ -23,6 +23,8 @@ ENV OCR_PYTHON=/opt/ocr/venv/bin/python
 ENV OCR_SCRIPT=/opt/ocr/reviewer.py
 ENV TESSERACT_CMD=/usr/bin/tesseract
 ENV OCR_LANGUAGES=eng
+ENV OCR_TIMEOUT_SECONDS=45
+ENV OMP_THREAD_LIMIT=1
 WORKDIR /app
 COPY --from=backend /backend/target/studentportal-0.0.1-SNAPSHOT.jar /app/app.jar
 ENV SPRING_PROFILES_ACTIVE=prod

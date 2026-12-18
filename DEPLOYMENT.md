@@ -98,6 +98,8 @@ Required production settings (values are selected policy, not credentials):
 | OCR_SCRIPT | /opt/ocr/reviewer.py (image default) |
 | TESSERACT_CMD | /usr/bin/tesseract (image default) |
 | OCR_LANGUAGES | eng (image default) |
+| OCR_TIMEOUT_SECONDS | 45 per page (image default; allowed range 5–60 seconds) |
+| OMP_THREAD_LIMIT | 1 (image default) |
 
 Do not carry Windows OCR paths or the outage-test stub into Render environment
 settings. Do not override the image paths unless deploying a compatible worker.
@@ -116,6 +118,13 @@ Benchmark OCR memory/latency on the target instance with fictional files before
 real uploads; the free configuration has not been capacity-tested.
 
 ## OCR failure diagnostics
+
+The test service reported OCR_TIMEOUT with the previous 15-second page limit.
+The image now allows 45 seconds per page and limits Tesseract to one thread.
+The Java worker still enforces its 80-second total limit, including multi-page
+documents. Timeouts leave the application without a final admission decision;
+eligibility and document confidence checks remain unchanged. Verify this change
+with an upload on the test service after deployment.
 
 Filter runtime logs for `Memo reader unavailable:`. Only fixed codes are logged;
 never raw exception messages, OCR text, document bytes, commands or credentials.
