@@ -106,9 +106,31 @@ the test schema. Render supplies PORT; the app listens on 0.0.0.0. No teacher fl
 is required or supported. Confirm the institution's rules before real admissions;
 the tested 50-percent thresholds are explicitly demo rules.
 
-Docker was not found in PATH or its standard Windows installation path during
-this readiness check. The Docker build and non-root smoke checks have not run.
-A successful React build and Java compilation do not establish container success.
-No production migrations, pushes or deployment were performed in this check.
+Docker is unavailable locally. The baseline image built successfully on Render
+and its non-root import/executable checks passed. The separate test service
+started after DB_URL was corrected to student_portal_test, but real uploaded
+fixtures returned UNAVAILABLE. Full PDF/PNG OCR build checks and safe failure
+codes are now added; the updated container still needs online verification.
+No production migrations or changes to the original live service were made.
 Benchmark OCR memory/latency on the target instance with fictional files before
 real uploads; the free configuration has not been capacity-tested.
+
+## OCR failure diagnostics
+
+Filter runtime logs for `Memo reader unavailable:`. Only fixed codes are logged;
+never raw exception messages, OCR text, document bytes, commands or credentials.
+
+| Code | Interpretation |
+|---|---|
+| OCR_TIMEOUT / WORKER_TIMEOUT | Processing exceeded the configured hard limit |
+| OCR_EXECUTABLE_MISSING / OCR_DEPENDENCY_MISSING | Reader installation/configuration issue |
+| OCR_PROCESS_KILLED / WORKER_EXIT_137 | A process was killed; inspect instance resource events before attributing a cause |
+| OCR_PROCESS_FAILED / OCR_IO_FAILURE | OCR process or OS operation failed |
+| WORKER_START_FAILURE_OS_12 | OS could not allocate resources to start the worker |
+| WORKER_IO_OR_OUTPUT_FAILURE / WORKER_OUTPUT_INVALID | Bridge I/O or JSON contract failure |
+| WORKER_BUSY | Another OCR request is using the single reader slot |
+
+The Docker build runs ocr/smoke_test.py as the runtime user using generated
+fictional PNG and PDF memos. Passing this build test does not prove that the free
+runtime instance has enough CPU/RAM for uploads; repeat real-request tests online.
+Do not bypass classification/eligibility checks to resolve an infrastructure error.

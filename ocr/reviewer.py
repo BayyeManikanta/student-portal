@@ -164,8 +164,21 @@ def main():
         result = classify_texts(extract_pages(data, payload["contentType"]), payload["expected"])
     except ValueError as error:
         result = assessment("UNCERTAIN", [str(error)[:250]])
-    except Exception:
-        # No exception contents, raw OCR, document bytes, paths, or credentials are logged.
+    except Exception as failure:
+        # Emit a fixed diagnostic code only: never the exception, command, or document.
+        if isinstance(failure, subprocess.TimeoutExpired):
+            code = "OCR_TIMEOUT"
+        elif isinstance(failure, FileNotFoundError):
+            code = "OCR_EXECUTABLE_MISSING"
+        elif isinstance(failure, ImportError):
+            code = "OCR_DEPENDENCY_MISSING"
+        elif isinstance(failure, subprocess.CalledProcessError):
+            code = "OCR_PROCESS_KILLED" if failure.returncode < 0 else "OCR_PROCESS_FAILED"
+        elif isinstance(failure, OSError):
+            code = "OCR_IO_FAILURE"
+        else:
+            code = "OCR_INTERNAL_ERROR"
+        print("MEMO_FAILURE:" + code, file=sys.stderr)
         result = assessment("UNAVAILABLE", ["Local document reader is unavailable or timed out. Retry later; this is not an admission rejection."])
     print(json.dumps(result, ensure_ascii=True))
 

@@ -18,6 +18,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 python3
 COPY ocr/requirements.txt /opt/ocr/requirements.txt
 RUN python3 -m venv /opt/ocr/venv && /opt/ocr/venv/bin/pip install --no-cache-dir -r /opt/ocr/requirements.txt
 COPY ocr/reviewer.py /opt/ocr/reviewer.py
+COPY ocr/smoke_test.py /opt/ocr/smoke_test.py
 ENV OCR_PYTHON=/opt/ocr/venv/bin/python
 ENV OCR_SCRIPT=/opt/ocr/reviewer.py
 ENV TESSERACT_CMD=/usr/bin/tesseract
@@ -32,5 +33,6 @@ USER portal
 RUN /opt/ocr/venv/bin/python -c "import PIL, pypdfium2; print('OCR imports OK')" \
     && /usr/bin/tesseract --version >/dev/null \
     && test -r /app/app.jar
+RUN /opt/ocr/venv/bin/python /opt/ocr/smoke_test.py
 EXPOSE 10000
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
